@@ -1,0 +1,5 @@
+agno
+streamlit
+dotenv
+tavily-python
+pydantic
