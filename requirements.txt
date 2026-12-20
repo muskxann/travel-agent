@@ -3,3 +3,4 @@ streamlit
 dotenv
 tavily-python
 pydantic
+fpdf
