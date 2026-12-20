@@ -1,63 +1,89 @@
-# 🌍 Multi-Agent AI Travel Planner
+# Multi-Agent AI Travel Planner
 
-An intelligent, multi-agent travel planning application built with **Agno**, **Groq**, and **Streamlit**. Given a destination, duration, budget, and travel vibe, a coordinated team of specialized AI agents researches live web and social trends, validates costs, and synthesizes a complete, geographically optimized day-by-day itinerary.
+Plan a trip around your destination, budget, travel dates and interests. This Streamlit app uses six specialized Agno agents, Groq models and Tavily search to produce a day-by-day itinerary and supporting travel recommendations.
 
----
+## Features
 
-## ✨ Key Features
+- **Places to explore** — Discover landmarks, hidden gems and photo spots.
+- **Food and shopping** — Find local dishes, cafés, restaurants and markets.
+- **Where to stay** — Explore neighborhoods and suggested accommodations.
+- **Budget planning** — Review estimated group and per-person costs for lodging, food, transport, activities and shopping.
+- **Outfits and packing** — Get seasonal clothing suggestions and a packing checklist.
+- **Itinerary and exports** — View daily plans in the app and download the complete plan as PDF or Markdown.
 
-- **Dual Discovery Engine (Famous + Hidden Gems):** Finds iconic tourist landmarks alongside underrated spots and aesthetic Instagram-trending locations using targeted search dorking (`site:instagram.com`, `site:reddit.com`).
-- **Curated Food & Shopping Guide:** Recommends must-try local dishes, cafés/restaurants across budget tiers, and popular local markets or boutiques.
-- **Smart Stay Recommendations:** Identifies the best neighborhoods to stay in and suggests properties aligned with the user's vibe and budget.
-- **Budget & Logistics Reality Check:** Calculates a realistic breakdown (stays, local transport, food, activities, shopping buffer) and flags if the user's target budget needs adjustment.
-- **Optimized Day-by-Day Itinerary:** Clusters spots geographically (Morning / Afternoon / Evening) to minimize unnecessary transit time.
-- **Live Agent Progress UI:** Uses Streamlit's `st.status` and tabbed layout for a clean, responsive user experience.
+## Getting started
 
----
+You’ll need Python, a Groq API key and a Tavily API key.
 
-## 🛠️ Tech Stack
+1. Clone the repository and open the project directory.
 
-| Layer | Technology | Role |
-| :--- | :--- | :--- |
-| **Agent Framework** | [Agno](https://github.com/agno-agi/agno) | Multi-agent orchestration & workflow execution |
-| **LLM Inference** | [Groq](https://groq.com/) (`llama-3.3-70b-versatile` / `llama-3.1-8b-instant`) | Ultra-fast reasoning, tool calling, and synthesis |
-| **Web & Social Search** | [Tavily API](https://tavily.com/) / Serper / DuckDuckGo | Live search for stays, food, and Instagram-trending spots |
-| **Schema Validation** | [Pydantic](https://docs.pydantic.dev/) | Enforces structured outputs between agents |
-| **Frontend & Hosting** | [Streamlit](https://streamlit.io/) | Interactive UI and cloud deployment |
+   ~~~bash
+   git clone https://github.com/muskxann/travel-agent.git
+   cd travel-agent
+   ~~~
 
----
+2. Create and activate a virtual environment.
 
-## 🏗️ Multi-Agent Architecture & Pipeline
+   ~~~bash
+   python -m venv .venv
+   ~~~
 
-The system runs a hybrid **Parallel → Sequential** Agno Workflow to keep end-to-end generation fast (typically under 15 seconds on Groq):
+   On Windows PowerShell
 
-```text
-[Streamlit UI Input]
-  (Destination, Days, Budget, Travelers, Travel Style/Vibe)
-          │
-          ▼
-┌─────────────────────────────────────────────────────────┐
-│  Stage 1: Parallel Research Phase (Agno Parallel)       │
-│  ┌─────────────────┐ ┌─────────────────┐ ┌───────────┐  │
-│  │ Discovery Agent │ │ Food & Shopping │ │   Stays   │  │
-│  │ (Famous/IG/     │ │ Agent           │ │   Agent   │  │
-│  │  Hidden Gems)   │ │                 │ │           │  │
-│  └────────┬────────┘ └────────┬────────┘ └─────┬─────┘  │
-└───────────┼───────────────────┼────────────────┼────────┘
-            └───────────────────┼────────────────┘
-                                ▼
-┌─────────────────────────────────────────────────────────┐
-│  Stage 2: Financial Reality Check (Sequential)          │
-│  [Budget Agent]                                         │
-│  Calculates costs from Stage 1 picks vs. user budget.   │
-└───────────────────────────────┬─────────────────────────┘
-                                ▼
-┌─────────────────────────────────────────────────────────┐
-│  Stage 3: Synthesis & Day-by-Day Plan (Sequential)      │
-│  [Master Itinerary Agent]                               │
-│  Clusters spots geographically and balances pacing.     │
-└───────────────────────────────┬─────────────────────────┘
-                                ▼
-[Streamlit Dashboard Display]
-  Tabs: Itinerary | Budget Breakdown | Stays | Food & IG Spots
+   ~~~powershell
+   .\.venv\Scripts\Activate.ps1
+   ~~~
 
+   On macOS or Linux
+
+   ~~~bash
+   source .venv/bin/activate
+   ~~~
+
+3. Install the dependencies.
+
+   ~~~bash
+   python -m pip install -r requirements.txt
+   ~~~
+
+4. Create a `.env` file in the project directory with your API keys.
+
+   ~~~dotenv
+   GROQ_API_KEY=your_groq_key
+   TAVILY_API_KEY=your_tavily_key
+   ~~~
+
+   For Streamlit Cloud, configure the same variables in your app’s secrets.
+
+5. Start the app.
+
+   ~~~bash
+   python -m streamlit run app.py
+   ~~~
+
+## Using the app
+
+Enter a destination, duration, travel month, number of travelers, currency and total budget in the sidebar. Select your travel styles and click **Generate Trip Plan**.
+
+The results appear in six tabs. Use the download buttons to save the full plan.
+
+## How it works
+
+The current `run_travel_plan` entry point runs discovery, food and shopping, stays, and outfits in sequence. It then passes excerpts from the research to the budget agent. The itinerary agent receives research and budget excerpts to assemble the final plan.
+
+The project also defines an Agno workflow in `workflow.py`. The Streamlit app calls `run_travel_plan` directly.
+
+## Project structure
+
+~~~text
+app.py                 Streamlit interface and exports
+workflow.py            Agent definitions and trip orchestration
+schemas.py             Pydantic models for travel data
+agents/                Six specialized travel agents
+tools/search_tools.py  Tavily search helpers
+requirements.txt       Python dependencies
+~~~
+
+## Notes
+
+Recommendations, prices and budget totals are AI-generated estimates. Confirm current opening hours, availability and prices before booking. Generation requires internet access and may incur API usage charges.
