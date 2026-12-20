@@ -9,8 +9,8 @@ load_dotenv()
 discovery_agent = Agent(
     name="Discovery & Vibe Agent",
     role="Researches iconic landmarks, hidden gems, and Instagram-trending spots for a destination.",
-    model=Groq(id="llama-3.1-8b-instant"),  # Fast & light for Stage 1 parallel research
-    tools=[get_tavily_toolkit(), search_instagram_and_reddit_gems()],
+    model=Groq(id="openai/gpt-oss-20b"),  # Fast & light for Stage 1 parallel research
+    tools=[get_tavily_toolkit(), search_instagram_and_reddit_gems],
     description=(
         "You are an expert local travel scout who knows both the classic must-see "
         "landmarks and the underrated, aesthetic spots trending on Instagram and Reddit."

@@ -54,28 +54,30 @@ def generate_pdf_bytes(title: str, full_markdown: str) -> bytes:
             pdf.ln(3)
             continue
 
+        # Always reset cursor to left margin before drawing a full-width cell
+        pdf.set_x(pdf.l_margin)
+
         if line.startswith("# "):
             pdf.set_font("Helvetica", "B", 14)
-            pdf.multi_cell(0, 8, line[2:].strip())
+            pdf.multi_cell(0, 8, line[2:].strip(), new_x="LMARGIN", new_y="NEXT")
             pdf.ln(2)
         elif line.startswith("## "):
             pdf.set_font("Helvetica", "B", 12)
-            pdf.multi_cell(0, 7, line[3:].strip())
+            pdf.multi_cell(0, 7, line[3:].strip(), new_x="LMARGIN", new_y="NEXT")
             pdf.ln(1)
         elif line.startswith("### "):
             pdf.set_font("Helvetica", "B", 11)
-            pdf.multi_cell(0, 6, line[4:].strip())
+            pdf.multi_cell(0, 6, line[4:].strip(), new_x="LMARGIN", new_y="NEXT")
         elif line.startswith(("---", "***")):
             pdf.ln(2)
             y = pdf.get_y()
             pdf.line(10, y, 200, y)
             pdf.ln(3)
         else:
-            # Strip raw markdown bold/italic markers cleanly for body text
             clean_line = re.sub(r"\*\*(.*?)\*\*", r"\1", line)
             clean_line = re.sub(r"__(.*?)__", r"\1", clean_line)
             pdf.set_font("Helvetica", "", 10)
-            pdf.multi_cell(0, 5.5, clean_line)
+            pdf.multi_cell(0, 5.5, clean_line, new_x="LMARGIN", new_y="NEXT")
 
     return bytes(pdf.output())
 

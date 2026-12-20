@@ -51,13 +51,10 @@ travel_planner_workflow = Workflow(
         "runs a budget reality check, and synthesizes a geographically optimized itinerary."
     ),
     steps=[
-        Parallel(
-            discovery_step,
-            food_shopping_step,
-            stays_step,
-            outfits_step,
-            name="Stage 1: Parallel Research",
-        ),
+        discovery_step,
+        food_shopping_step,
+        stays_step,
+        outfits_step,
         budget_step,
         itinerary_step,
     ],
@@ -73,9 +70,9 @@ def run_travel_plan(
     currency: str,
     vibe: str,
 ) -> dict:
-    """Runs the 6-agent workflow and returns each agent's output separately for Streamlit tabs."""
+    """Runs all 6 agents explicitly, passing the original trip details to every single agent."""
     user_prompt = f"""
-    Plan a complete trip with the following details:
+    Plan a complete trip with the following confirmed details (DO NOT ask the user for these):
     - Destination: {destination}
     - Duration: {days} days ({max(days - 1, 1)} nights)
     - Travel Month: {travel_month}
@@ -84,15 +81,40 @@ def run_travel_plan(
     - Travel Style / Vibe: {vibe}
     """
 
-    response = travel_planner_workflow.run(input=user_prompt)
+    # Stage 1: Each research agent gets the exact user_prompt
+    discovery_res = discovery_agent.run(user_prompt).content
+    food_res = food_shopping_agent.run(user_prompt).content
+    stays_res = stays_agent.run(user_prompt).content
+    outfits_res = outfits_agent.run(user_prompt).content
 
-    # Collect individual step outputs so app.py can display each in its own tab
-    outputs = {}
-    if hasattr(response, "step_responses") and response.step_responses:
-        for step_res in response.step_responses:
-            outputs[step_res.step_name] = step_res.content
+    # Stage 2: Budget gets user_prompt + truncated Stage 1 outputs (avoids Groq 413 TPM limit)
+    budget_prompt = f"""{user_prompt}
+
+    --- RESEARCH SUMMARY ---
+    [Spots]: {str(discovery_res)[:1200]}
+    [Food & Shopping]: {str(food_res)[:1200]}
+    [Stays]: {str(stays_res)[:1200]}
+    """
+    budget_res = budget_agent.run(budget_prompt).content
+
+    # Stage 3: Itinerary gets user_prompt + everything (truncated safely for Groq's 8k TPM limit)
+    itinerary_prompt = f"""{user_prompt}
+
+    --- RESEARCH & BUDGET ---
+    [Spots]: {str(discovery_res)[:1200]}
+    [Food & Shopping]: {str(food_res)[:1200]}
+    [Stays]: {str(stays_res)[:1200]}
+    [Budget]: {str(budget_res)[:1200]}
+    """
+    itinerary_res = itinerary_agent.run(itinerary_prompt).content
 
     return {
-        "final_itinerary": response.content,
-        "sections": outputs,
+        "final_itinerary": itinerary_res,
+        "sections": {
+            "Discovery & Hidden Gems": discovery_res,
+            "Food & Shopping": food_res,
+            "Stays & Neighborhoods": stays_res,
+            "Outfits & Packing": outfits_res,
+            "Budget & Logistics": budget_res,
+        },
     }

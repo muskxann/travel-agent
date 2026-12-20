@@ -7,7 +7,7 @@ load_dotenv()
 stays_agent = Agent(
     name="Stays & Accommodation Agent",
     role="Identifies the best neighborhoods to stay in and recommends properties matching the user's budget and vibe.",
-    model=Groq(id="llama-3.1-8b-instant"),
+    model=Groq(id="openai/gpt-oss-20b"),
     tools=[TavilyTools()],
     description=(
         "You are an accommodation specialist who matches travelers with the safest, "

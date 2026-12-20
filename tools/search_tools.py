@@ -6,11 +6,9 @@ from tavily import TavilyClient
 def get_tavily_toolkit() -> TavilyTools:
     """Returns a configured TavilyTools instance for general web search."""
     return TavilyTools(
-        search=True,
-        max_tokens=8000,
-        search_depth="basic", 
+        max_tokens=800,
+        search_depth="basic",
     )
-
 
 def search_instagram_and_reddit_gems(destination: str, query_focus: str = "hidden gems") -> str:
     """Searches Instagram reels/posts and Reddit threads for underrated or aesthetic travel spots.

@@ -7,7 +7,7 @@ load_dotenv()
 food_shopping_agent = Agent(
     name="Food & Shopping Agent",
     role="Researches must-try local dishes, cafés, restaurants across budgets, and shopping markets/boutiques.",
-    model=Groq(id="llama-3.1-8b-instant"),
+    model=Groq(id="openai/gpt-oss-20b"),
     tools=[TavilyTools()],
     description=(
         "You are a culinary and local shopping scout who finds authentic street food, "

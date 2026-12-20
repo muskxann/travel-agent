@@ -7,7 +7,7 @@ load_dotenv()
 outfits_agent = Agent(
     name="Outfits & Styling Agent",
     role="Plans weather-appropriate, vibe-matched, and culture-respectful outfits plus a smart packing list.",
-    model=Groq(id="llama-3.1-8b-instant"),  
+    model=Groq(id="openai/gpt-oss-120b"),  
     tools=[TavilyTools()],
     description=(
         "You are a travel stylist who blends local weather forecasts, cultural dress codes, "

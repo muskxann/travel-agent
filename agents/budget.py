@@ -6,7 +6,7 @@ load_dotenv()
 budget_agent = Agent(
     name="Budget & Logistics Agent",
     role="Calculates a realistic trip cost breakdown from Stage 1 picks and flags budget gaps or smart savings.",
-    model=Groq(id="llama-3.3-70b-versatile"),  
+    model=Groq(id="openai/gpt-oss-120b"),  
     description=(
         "You are a pragmatic travel finance planner who turns accommodation, food, "
         "activity, and transport estimates into a realistic total budget."
